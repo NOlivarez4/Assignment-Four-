@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+</head>
+
+<body>
+    <div class="login-box">
+
+        <h1>Login Page</h1>
+
+        <input type="text" id="username" name="username" placeholder="Enter name"><br>
+        <input type="password" id="password" name="password" placeholder="Enter password"><br>
+
+        <button id="loginBtn">Login</button><br>
+        <p id="error"></p>
+    </div>
+
+    <script>
+        document.getElementById('loginBtn').addEventListener('click', doLogin);
+
+        document.getElementById('password').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') doLogin();
+        });
+
+        function doLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                document.getElementById('error').textContent = "Enter both fields";
+                return;
+            }
+
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('error').textContent = data.error;
+                        return;
+                    }
+
+                    window.location.href = '/dashboard.html';
+                })
+                .catch(err => {
+                    document.getElementById('error').textContent = "Login failed: " + err.message;
+                });
+        }
+    </script>
+</body>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background-color: #f4f8fc;
+        color: #000000;
+    }
+
+    .login-box {
+        background-color: white;
+        width: 350px;
+        margin: 100px auto;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    h1 {
+        margin-top: 0;
+        color: #48a8f0;
+    }
+
+    input {
+        padding: 8px;
+        margin: 8px;
+        width: 85%;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    button {
+        background-color: #79C6F9;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background-color: #48a8f0;
+    }
+
+    #error {
+        color: red;
+    }
+</style>
+
+</html>
