@@ -208,11 +208,14 @@ const server = http.createServer(async (req, res) => {
         readBody(req, async body => {
             const data = JSON.parse(body)
 
-            const username = data.username
+            const usernameOrEmail = data.username
             const password = data.password
 
             const user = await usersCollection.findOne({
-                username: username,
+                $or: [
+                    { username: usernameOrEmail },
+                    { email: usernameOrEmail }
+                ],
                 password: password
             })
 
@@ -222,7 +225,7 @@ const server = http.createServer(async (req, res) => {
                 return
             }
 
-            const newSessionId = createSession(username)
+            const newSessionId = createSession(user.username)
 
             res.writeHead(200, {
                 'Content-Type': 'application/json',
